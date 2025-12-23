@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أبي الجعد - جوهرة الهضبة الوسطى المغربية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --secondary: #4CAF50;
+            --accent: #C8A415;
+            --light: #F1F8E9;
+            --dark: #1B5E20;
+            --terracotta: #8D6E63;
+            --phosphorus: #388E3C;
+            --shadow: 0 10px 30px rgba(46, 125, 50, 0.15);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background-color: var(--light);
+            color: #333;
+            line-height: 1.8;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(161, 136, 127, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(76, 175, 80, 0.05) 0%, transparent 20%);
+        }
+
+        .hero {
+            height: 100vh;
+            background: 
+                linear-gradient(135deg, 
+                    rgba(56, 142, 60, 0.85) 0%, 
+                    rgba(46, 125, 50, 0.75) 50%, 
+                    rgba(141, 110, 99, 0.4) 100%),
+                url('https://i1.hespress.com/wp-content/uploads/2015/10/bejaad_265835608.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '🕌';
+            position: absolute;
+            font-size: 30rem;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -52%) scale(1.05); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 900px;
+            padding: 3rem;
+            background: rgba(56, 142, 60, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 15px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1.8s ease;
+            color: #FFE082;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .hero .tagline {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            animation: fadeInUp 2.2s ease;
+            font-weight: 300;
+            color: #C8E6C9;
+        }
+
+        .hero .geography {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            animation: fadeInUp 2.4s ease;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border-right: 3px solid var(--accent);
+        }
+
+        .hero .history {
+            font-size: 1.3rem;
+            margin: 1.5rem auto;
+            opacity: 0.95;
+            animation: fadeInUp 2.6s ease;
+            max-width: 700px;
+            padding: 1.2rem;
+            background: rgba(27, 94, 32, 0.3);
+            border-radius: 15px;
+            border-top: 2px solid rgba(255, 224, 130, 0.5);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--accent), #E6B325);
+            color: var(--dark);
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            border: none;
+            box-shadow: 0 10px 30px rgba(200, 164, 21, 0.4);
+            animation: fadeInUp 2.8s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(200, 164, 21, 0.6);
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(27, 94, 32, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            padding: 1.2rem 0;
+            transition: var(--transition);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 3rem;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: rotate(-5deg);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 3rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.15rem;
+            transition: var(--transition);
+            position: relative;
+            padding: 8px 0;
+            font-weight: 300;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        section {
+            padding: 8rem 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            color: var(--dark);
+            margin-bottom: 4rem;
+            position: relative;
+            font-weight: 300;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            border-radius: 3px;
+        }
+
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .attraction-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 520px;
+            position: relative;
+            border: 1px solid rgba(46, 125, 50, 0.1);
+        }
+
+        .attraction-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .attraction-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(46, 125, 50, 0.2);
+        }
+
+        .card-image {
+            height: 60%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .attraction-card:hover .card-image img {
+            transform: scale(1.1);
+        }
+
+        .card-content {
+            padding: 2rem;
+            height: 40%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: white;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .card-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .old-quarter {
+            background: linear-gradient(135deg, #F9FBE7 0%, #F1F8E9 100%);
+            border-radius: 30px;
+            margin: 4rem 0;
+            padding: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .gallery-item {
+            border-radius: 20px;
+            overflow: hidden;
+            height: 320px;
+            position: relative;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(27, 94, 32, 0.9), transparent);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        #map-container {
+            margin-top: 3rem;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--primary);
+            position: relative;
+        }
+
+        #map {
+            height: 550px;
+            width: 100%;
+        }
+
+        .season-section {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            color: white;
+            border-radius: 30px;
+            padding: 5rem 3rem;
+            margin: 4rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .areas-section {
+            background: linear-gradient(135deg, #E3F2FD 0%, #F3E5F5 100%);
+            border-radius: 30px;
+            padding: 5rem 3rem;
+            margin: 4rem 0;
+        }
+
+        .area-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .area-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border-top: 5px solid var(--terracotta);
+        }
+
+        .area-card:hover {
+            transform: translateY(-10px);
+            background: linear-gradient(135deg, white, #FFFAF0);
+        }
+
+        .area-icon {
+            font-size: 3rem;
+            color: var(--terracotta);
+            margin-bottom: 1.5rem;
+        }
+
+        .bastilla-section {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFECB3 100%);
+            border-radius: 30px;
+            padding: 5rem 3rem;
+            margin: 4rem 0;
+        }
+
+        .bastilla-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 3rem;
+            border: 2px solid #FFE0B2;
+        }
+
+        .bastilla-icon {
+            font-size: 4rem;
+            color: #FF9800;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .geography-section {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            border-radius: 30px;
+            padding: 4rem 3rem;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .geography-section::before {
+            content: '🗺️';
+            position: absolute;
+            font-size: 15rem;
+            opacity: 0.03;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .geo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .geo-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border-top: 5px solid var(--phosphorus);
+            position: relative;
+            z-index: 2;
+        }
+
+        .geo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(56, 142, 60, 0.15);
+        }
+
+        .geo-icon {
+            font-size: 3.5rem;
+            color: var(--phosphorus);
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--phosphorus), var(--accent));
+            transform: translateX(50%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: #F9F9F9;
+            border-radius: 15px;
+            border-right: 4px solid var(--phosphorus);
+        }
+
+        .timeline-year {
+            position: absolute;
+            top: -12px;
+            background: var(--phosphorus);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(56, 142, 60, 0.3);
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1B5E20 0%, #0D3B13 100%);
+            color: white;
+            padding: 5rem 3rem 3rem;
+            margin-top: 6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), #FFE082, var(--accent));
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-logo {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quote-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            border-right: 4px solid var(--accent);
+            margin-top: 2rem;
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 1200px) {
+            .hero h1 { font-size: 3.8rem; }
+            .section-title { font-size: 2.5rem; }
+            .attractions-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.8rem; }
+            .hero .tagline { font-size: 1.3rem; }
+            .hero .geography { font-size: 1rem; }
+            .hero .history { font-size: 1.1rem; }
+            .section-title { font-size: 2rem; }
+            .nav-links { display: none; }
+            .attractions-grid { grid-template-columns: 1fr; }
+            .old-quarter, .season-section, .areas-section, .bastilla-section, .geography-section { 
+                padding: 3rem 1.5rem; 
+                margin: 2rem 0;
+            }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .area-cards, .geo-grid { grid-template-columns: 1fr; }
+            .footer-content { grid-template-columns: 1fr; }
+            section { padding: 4rem 1.5rem; }
+            .timeline::before { right: 30px; }
+            .timeline-year { right: 10px; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fas fa-mosque"></i>
+                أبي الجعد
+            </a>
+            <ul class="nav-links">
+                <li><a href="#geography">الموقع</a></li>
+                <li><a href="#history">التاريخ</a></li>
+                <li><a href="#attractions">الكنوز</a></li>
+                <li><a href="#old-quarter">الأحياء</a></li>
+                <li><a href="#areas">المناطق</a></li>
+                <li><a href="#bastilla">البسطيلة</a></li>
+                <li><a href="#map-section">الخريطة</a></li>
+                <li><a href="#season">الموسم</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>أبي الجعد</h1>
+            <div class="tagline">جوهرة الهضبة الوسطى • خمسة قرون من الإشعاع</div>
+            
+            <div class="geography">
+                <i class="fas fa-map-marked-alt" style="margin-left: 10px; color: var(--accent);"></i>
+                تنتمي إلى <strong>الهضبة الوسطى</strong> - <strong>هضبة الفوسفاط (الشاوية–تادلة)</strong>
+                <br>مجال شبه منبسط، معروف بالأنشطة الفلاحية والقرب من حوض الفوسفاط
+            </div>
+            
+            <div class="history">
+                <i class="fas fa-history" style="margin-left: 10px; color: #FFE082;"></i>
+                مدينة تاريخية يعود تأسيسها إلى <strong>القرن السادس عشر</strong>
+                <br>عمرها يقارب <strong>خمسة قرون</strong> من العطاء الروحي والثقافي
+            </div>
+            
+            <a href="#geography" class="btn">
+                <i class="fas fa-compass"></i>
+                اكتشف جوهرة الهضبة
+            </a>
+        </div>
+    </header>
+
+    <section id="geography">
+        <div class="geography-section fade-in">
+            <h2 class="section-title">الموقع الجغرافي الدقيق</h2>
+            
+            <div class="geo-grid">
+                <div class="geo-card">
+                    <div class="geo-icon">🗺️</div>
+                    <h3 style="color: var(--dark); margin-bottom: 1rem;">الهضبة الوسطى</h3>
+                    <p>
+                        تقع أبي الجعد في قلب <strong>الهضبة الوسطى المغربية</strong>، 
+                        ضمن مجال <strong>هضبة الفوسفاط (الشاوية–تادلة)</strong>، 
+                        وهي منطقة شبه منبسطة تتميز بخصوبة أراضيها.
+                    </p>
+                </div>
+                
+                <div class="geo-card">
+                    <div class="geo-icon">🌾</div>
+                    <h3 style="color: var(--dark); margin-bottom: 1rem;">الأنشطة الفلاحية</h3>
+                    <p>
+                        تشتهر المنطقة بالزراعة والحقول الخصبة، 
+                        حيث تشكل <strong>الفلاحة</strong> عماد الاقتصاد المحلي 
+                        إلى جانب <strong>التراث الروحاني</strong> الذي تمثله المدينة.
+                    </p>
+                </div>
+                
+                <div class="geo-card">
+                    <div class="geo-icon">⛏️</div>
+                    <h3 style="color: var(--dark); margin-bottom: 1rem;">حوض الفوسفاط</h3>
+                    <p>
+                        القرب من <strong>حوض الفوسفاط</strong> الأكبر في العالم 
+                        يجعل المنطقة ذات أهمية اقتصادية واستراتيجية، 
+                        مع الحفاظ على هويتها الروحانية والتاريخية المميزة.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="history" style="background-color: #f8fff8;">
+        <h2 class="section-title">خمسة قرون من التاريخ</h2>
+        
+        <div class="timeline fade-in">
+            <div class="timeline-item">
+                <div class="timeline-year" style="right: calc(50% + 30px);">القرن 16</div>
+                <h3 style="color: var(--dark); margin-bottom: 1rem;">التأسيس</h3>
+                <p>
+                    تأسست أبي الجعد في <strong>القرن السادس عشر الميلادي</strong> 
+                    (حوالي 1500-1600 م) على يد الشيخ سيدي بوعبيد الشرقاوي، 
+                    لتكون مركزاً للعلم والتصوف في الهضبة الوسطى.
+                </p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year" style="left: calc(50% + 30px);">400+ سنة</div>
+                <h3 style="color: var(--dark); margin-bottom: 1rem;">الزاوية الشرقاوية</h3>
+                <p>
+                    على مدى <strong>أكثر من أربعة قرون</strong>، أصبحت الزاوية الشرقاوية 
+                    مركز إشعاع ديني وثقافي، تجذب طلاب العلم والمريدين 
+                    من جميع أنحاء المغرب والعالم الإسلامي.
+                </p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year" style="right: calc(50% + 30px);">إلى اليوم</div>
+                <h3 style="color: var(--dark); margin-bottom: 1rem;">الاستمرارية</h3>
+                <p>
+                    تحافظ المدينة على <strong>تراثها الروحاني</strong> مع التطور العمراني، 
+                    حيث تجتمع الأحياء العتيقة بالمعالم الحديثة، 
+                    في توازن فريد بين الأصالة والمعاصرة.
+                </p>
+            </div>
+        </div>
+        
+        <div style="max-width: 800px; margin: 3rem auto 0; text-align: center;">
+            <div style="background: white; padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow);">
+                <h3 style="color: var(--phosphorus); margin-bottom: 1.5rem;">
+                    <i class="fas fa-landmark" style="margin-left: 10px;"></i>
+                    لماذا خمسة قرون مهمة؟
+                </h3>
+                <p style="line-height: 1.9; font-size: 1.1rem;">
+                    لأن عمر المدينة البالغ <strong>خمسة قرون</strong> يجعلها شاهدة على:
+                    <br>• تطور التصوف المغربي عبر العصور
+                    <br>• الحفاظ على التراث المعماري الأصيل
+                    <br>• استمرارية التقاليد العلمية والروحانية
+                    <br>• التفاعل بين الهوية المحلية والتأثيرات الخارجية
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="attractions">
+        <h2 class="section-title">كنوز خمسة قرون</h2>
+        <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem; font-size: 1.2rem; color: #666;">
+            <i class="fas fa-clock" style="color: var(--accent); margin-left: 10px;"></i>
+            معالم تشهد على <strong>خمسة قرون</strong> من العطاء الروحي والثقافي في قلب الهضبة الوسطى
+        </p>
+        
+        <div class="attractions-grid">
+            <div class="attraction-card fade-in">
+                <div class="card-image">
+                    <img src="https://tse1.mm.bing.net/th/id/OIP.ZbQJLXcW0ZQ3yRiUsAwsvwHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" alt="ضريح الزاوية الشرقاوية">
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">الزاوية الشرقاوية</h3>
+                    <p>
+                        مركز الإشعاع الروحي منذ <strong>القرن السادس عشر</strong>. 
+                        مرقد الشيخ سيدي بوعبيد الشرقاوي مؤسس المدينة، 
+                        الذي جعل منها قلعة للعلم والتصوف في الهضبة الوسطى.
+                    </p>
+                    <div style="color: var(--phosphorus); font-weight: 500; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-history"></i>
+                        تأسست: القرن 16 (5 قرون)
+                    </div>
+                </div>
+            </div>
+
+            <div class="attraction-card fade-in" style="animation-delay: 0.2s;">
+                <div class="card-image">
+                    <img src="https://scontent.frba4-3.fna.fbcdn.net/v/t39.30808-6/600352244_1272580534906401_496767830440626415_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=833d8c&_nc_ohc=C8gvkuvmaCEQ7kNvwF4bLO_&_nc_oc=AdlmzRP0RoW_y0ATq24OkdDF_2ZRSjSXcNhTeI2pvLTn3nPQVnIfk2Doh6HhcRxBpoU&_nc_zt=23&_nc_ht=scontent.frba4-3.fna&_nc_gid=TZ55-2es_2piyhhNOfeSFA&oh=00_AflO__Epw07ulNtnEBE71m2B8krl1dm2r7098KDOQkso8g&oe=694FC09D" alt="مساجد أبي الجعد">
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">مساجد النقاء الروحي</h3>
+                    <p>
+                        جوهرة العمارة المحلية في الهضبة الوسطى، 
+                        حيث تلتقي البساطة بالفن والهدوء بالصلاة. 
+                        مآذن تعلو منذ قرون في سماء الهضبة المنبسطة.
+                    </p>
+                    <div style="color: var(--secondary); font-weight: 500; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-star-and-crescent"></i>
+                        هندسة تعانق الهضبة والروحانية
+                    </div>
+                </div>
+            </div>
+
+            <div class="attraction-card fade-in" style="animation-delay: 0.4s;">
+                <div class="card-image">
+                    <img src="https://tse2.mm.bing.net/th/id/OIP.hAktWh98Jp3pG3M-3WlHlwHaJ4?rs=1&pid=ImgDetMain&o=7&rm=3" alt="السوق الأسبوعي">
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">السوق الأسبوعي</h3>
+                    <p>
+                        كل خميس، ينبض قلب المدينة الاقتصادي في سوق يعكس 
+                        ثراء الهضبة الفلاحي. مكان التقاء منتجات الأرض 
+                        بتراث المنطقة عبر خمسة قرون.
+                    </p>
+                    <div style="color: var(--secondary); font-weight: 500; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-calendar-alt"></i>
+                        خميس الهضبة: 8 صباحاً - 4 عصراً
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="old-quarter">
+        <div class="old-quarter fade-in">
+            <h2 class="section-title">الأحياء العتيقة: ذاكرة خمسة قرون</h2>
+            <p style="text-align: center; font-size: 1.3rem; max-width: 900px; margin: 0 auto 3rem; line-height: 1.9;">
+                في أحضان <strong>الهضبة الوسطى المنبسطة</strong>، تحفظ الأحياء العتيقة ذاكرة 
+                <strong>خمسة قرون</strong> من العمران والتراث. أزقة وشوارع شهدت تطور المدينة 
+                من مركز صوفي صغير إلى جوهرة الهضبة الوسطى.
+            </p>
+            
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="https://scontent.frba4-3.fna.fbcdn.net/v/t39.30808-6/598303766_1271463585018096_2640895602028180088_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=833d8c&_nc_ohc=wmWejShhLDsQ7kNvwEowaFX&_nc_oc=AdnHQaJ-dD06SaILHrej4ISEDLe9KU5M__6o1L3T6Q_ZdCUyn0huTljtuL5tn13hBno&_nc_zt=23&_nc_ht=scontent.frba4-3.fna&_nc_gid=odZ1xfCQY1z76Djrhhgsvg&oh=00_Afnk1LyLN8zlxn1FGiakx5TvAJSgCmXys8cAmacc-G-A8w&oe=694F9B08" alt="الأزقة المتعرجة">
+                    <div class="gallery-caption">أزقة عمرها قرون في حضن الهضبة</div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://scontent.frba4-1.fna.fbcdn.net/v/t39.30808-6/584477525_1249839783847143_5256047496838033282_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=833d8c&_nc_ohc=3qUEdl7MuXsQ7kNvwEvyAyE&_nc_oc=AdmDyJOa75JY3KNrC2e6BYQnnZ5CH7_GojgsDVCd5gKCd4IzuSAyPIF4lkhNlN1rucE&_nc_zt=23&_nc_ht=scontent.frba4-1.fna&_nc_gid=FFisVBBLgoZ6cYHoO3VieA&oh=00_AfltlZRdn_dVrJ3SNGilUPa4gFtc9n86XJqqKah2qHZJ0A&oe=694FCACD" alt="البيوت الطينية">
+                    <div class="gallery-caption">عمارة تعانق هضبة الفوسفاط منذ القرن 16</div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://scontent.frba4-3.fna.fbcdn.net/v/t39.30808-6/600205852_1273318434832611_1668134687906695626_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=833d8c&_nc_ohc=bw69Ozjn7vMQ7kNvwHe7JtG&_nc_oc=Adn4KotryXHKhslRj4flWh_NyK6jWSV1WY0_7qml9V31nw5TCfWlDnKEY16_zWWro1A&_nc_zt=23&_nc_ht=scontent.frba4-3.fna&_nc_gid=7uEOcTJZXB22Q7hWxouy9w&oh=00_AfkeuQemXuKtfKpwMiVdLv-vBrmx_AzKIwn3bT1pdtcVZg&oe=694FA0C9" alt="النقوش الزخرفية">
+                    <div class="gallery-caption">تفاصيل زخرفية تروي حكاية خمسة قرون</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="areas">
+        <div class="areas-section fade-in">
+            <h2 class="section-title">ملاذات الهضبة الوسطى</h2>
+            
+            <div style="background: white; border-radius: 25px; overflow: hidden; box-shadow: var(--shadow); margin-top: 3rem;">
+                <div style="height: 300px; overflow: hidden;">
+                    <img src="https://scontent.frba4-2.fna.fbcdn.net/v/t39.30808-6/513924568_1127557806075342_3047920731080382950_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=127cfc&_nc_ohc=uaTSwIyJ1ZAQ7kNvwG9AEfp&_nc_oc=AdkqmOelWOJjBKlaoOVcSq7KFB8noTDvILd24fBF27PVbGxTNugZcF24yOHfO0pWE3Y&_nc_zt=23&_nc_ht=scontent.frba4-2.fna&_nc_gid=gWcKUNuo6wbBwL1zzT4lKg&oh=00_Aflz43366exTUrvHAAe3tauU15l5FhZgIKxDEE9iGAQoqg&oe=694FC4DF" 
+                         alt="مسبح مستقبلكم"
+                         style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div style="padding: 2rem;">
+                    <h3 style="color: var(--dark); margin-bottom: 1rem; font-size: 1.8rem;">
+                        <i class="fas fa-swimming-pool" style="color: var(--accent); margin-left: 10px;"></i>
+                        مسبح مستقبلكم 🏊‍♂️
+                    </h3>
+                    <p>
+                        في قلب <strong>الهضبة الوسطى</strong>، ينتظرك هذا الملاذ المائي الحديث 
+                        الذي يجمع بين المرح والاسترخاء. فضاء عائلي يقدم لك استراحة منوعة 
+                        بعد زيارة معالم المدينة التاريخية.
+                    </p>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 25px; overflow: hidden; box-shadow: var(--shadow); margin-top: 4rem;">
+                <div style="height: 300px; overflow: hidden;">
+                    <img src="https://scontent.frba4-2.fna.fbcdn.net/v/t39.30808-6/484526924_1047508914080232_4123625566353975597_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=833d8c&_nc_ohc=WLYgzRoiYZUQ7kNvwGYFy7k&_nc_oc=Admt6lSkmU1-I8pOmWfCqXJ8X-v0kTLTH2EAOo3XZkd-5xcc12hdL63TD5cY_Aa-G0A&_nc_zt=23&_nc_ht=scontent.frba4-2.fna&_nc_gid=QGGcSOuCRiwbOgiz6xJ1dg&oh=00_AfkPAZ0bKBP6SvcrzuQeznQVe1Zme0r3hEz8O9HX35yZUg&oe=694FC8FD" 
+                         alt="غابة سيدي الغزواني"
+                         style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div style="padding: 2rem;">
+                    <h3 style="color: var(--dark); margin-bottom: 1rem; font-size: 1.8rem;">
+                        <i class="fas fa-tree" style="color: var(--phosphorus); margin-left: 10px;"></i>
+                        غابة سيدي الغزواني 🌳
+                    </h3>
+                    <p>
+                        <strong>رئة خضراء في هضبة الفوسفاط</strong>، ملاذ للعائلات 
+                        والمتنزهين. أشجار تعانق سماء الهضبة المنبسطة، 
+                        ومسارات تهدي إلى أماكن هادئة للتأمل والاسترخاء 
+                        بعيداً عن صخب الحياة اليومية.
+                    </p>
+                </div>
+            </div>
+
+            <div style="margin-top: 4rem;">
+                <h3 class="section-title" style="font-size: 2.2rem; color: var(--terracotta);">
+                    <i class="fas fa-map-marked-alt" style="margin-left: 10px;"></i>
+                    مناطق الهضبة الوسطى
+                </h3>
+                
+                <div class="area-cards">
+                    <div class="area-card fade-in">
+                        <div class="area-icon">🌳</div>
+                        <h4 style="color: var(--dark); margin-bottom: 1rem;">حدائق الهضبة</h4>
+                        <p>
+                            مساحات خضراء مصممة في <strong>الهضبة الوسطى المنبسطة</strong>، 
+                            تجمع بين جمال الطبيعة والراحة. مقاعد مظللة تطل على 
+                            مشاهد طبيعية هادئة.
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #F1F8E9; border-radius: 10px;">
+                            <strong>المكان:</strong> مناطق متفرقة في المدينة
+                        </div>
+                    </div>
+                    
+                    <div class="area-card fade-in" style="animation-delay: 0.2s;">
+                        <div class="area-icon">🚶‍♂️</div>
+                        <h4 style="color: var(--dark); margin-bottom: 1rem;">الممشى التاريخي</h4>
+                        <p>
+                            طريق يربط بين معالم <strong>خمسة قرون</strong> من التاريخ، 
+                            يمشي عليه الزائر وكأنه يسير في صفحات الماضي. 
+                            كل خطوة تروي حكاية من حكايا الهضبة الوسطى.
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #F1F8E9; border-radius: 10px;">
+                            <strong>المسار:</strong> يبدأ من الزاوية الشرقاوية
+                        </div>
+                    </div>
+                    
+                    <div class="area-card fade-in" style="animation-delay: 0.4s;">
+                        <div class="area-icon">🕌</div>
+                        <h4 style="color: var(--dark); margin-bottom: 1rem;">ساحة الصلاة</h4>
+                        <p>
+                            مساحات مفتوحة للصلاة والتأمل في أحضان الهضبة، 
+                            حيث يلتقي الروحاني بالطبيعي في تناغم فريد 
+                            يعكس عمق العلاقة بين الإنسان والطبيعة.
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #F1F8E9; border-radius: 10px;">
+                            <strong>الموقع:</strong> حول المساجد التاريخية
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="bastilla">
+        <div class="bastilla-section fade-in">
+            <h2 class="section-title">بسطيلة الهضبة: تراث خمسة قرون</h2>
+            
+            <div class="bastilla-card">
+                <div class="bastilla-icon">🥔</div>
+                <p style="text-align: center; font-size: 1.3rem; line-height: 1.9; max-width: 800px; margin: 0 auto;">
+                    في <strong>الهضبة الوسطى الخصبة</strong>، حيث تزدهر الزراعة منذ قرون، 
+                    ولدت <strong>البسطيلة (المعقودة)</strong> - ليست مجرد أكلة، بل 
+                    <em>تراكم حكمة خمسة قرون</em> في تحويل منتجات الأرض إلى فن تذوقي.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 3rem;">
+                    <div style="background: #FFF8E1; padding: 1.5rem; border-radius: 15px;">
+                        <h4 style="color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-seedling" style="color: #FF9800;"></i>
+                            منتج الهضبة
+                        </h4>
+                        <p>بطاطا محلية من حقول <strong>هضبة الفوسفاط الخصبة</strong></p>
+                    </div>
+                    
+                    <div style="background: #FFF8E1; padding: 1.5rem; border-radius: 15px;">
+                        <h4 style="color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-history" style="color: #FF9800;"></i>
+                            تراث قرون
+                        </h4>
+                        <p>وصفة تطورت عبر <strong>خمسة قرون</strong> من التجربة والإبداع</p>
+                    </div>
+                    
+                    <div style="background: #FFF8E1; padding: 1.5rem; border-radius: 15px;">
+                        <h4 style="color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-store" style="color: #FF9800;"></i>
+                            أين تتذوقها
+                        </h4>
+                        <p>المطاعم الشعبية حول ساحة السوق في قلب الهضبة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="map-section">
+        <h2 class="section-title">خريطة الهضبة الوسطى</h2>
+        <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem; color: #666;">
+            <i class="fas fa-info-circle" style="color: var(--phosphorus); margin-left: 5px;"></i>
+            اكتشف معالم <strong>خمسة قرون</strong> في <strong>هضبة الفوسفاط (الشاوية–تادلة)</strong>
+        </p>
+        <div id="map-container">
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <section id="season">
+        <div class="season-section fade-in">
+            <h2 style="font-size: 2.5rem; margin-bottom: 2rem; color: #FFE082; position: relative; z-index: 2;">
+                الموسم السنوي: حيث تصبح الأرض سماء
+            </h2>
+            
+            <div style="margin: 2rem 0; position: relative; z-index: 2;">
+                <img src="https://i1.hespress.com/wp-content/uploads/2014/10/moussem_938650163.jpg" 
+                     alt="موسم أبي الجعد" 
+                     style="width: 100%; max-width: 800px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); margin: 0 auto; display: block;">
+            </div>
+            
+            <p style="font-size: 1.3rem; max-width: 800px; margin: 0 auto 2rem; line-height: 1.8; position: relative; z-index: 2;">
+                كل صيف، تخلع أبي الجعد ثوبها الهادئ وترتدي حلّة من الأنوار والأصوات. 
+                آلاف القلوب تلتقي هنا، ليس بأقدامها بل بأرواحها. 
+                احتفالاً بذكرى الشيخ سيدي بوعبيد الشرقاوي، <strong>تمتزج الأناشيد الصوفية مع دقات القلوب</strong> في سيمفونية روحانية لا تُسمع بالأذن بل تُحسّ بالروح.
+            </p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; position: relative; z-index: 2;">
+                <div style="background: rgba(255, 255, 255, 0.15); padding: 2rem; border-radius: 15px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem; text-align: center; color: #FFE082;">🎶</div>
+                    <h3 style="color: #FFE082; margin-bottom: 1rem; text-align: center;">الأناشيد الصوفية</h3>
+                    <p style="text-align: center; margin-bottom: 1rem;">حيث تتحول الكلمات إلى أجنحة تطير بها الأرواح</p>
+                    <a href="https://www.youtube.com/watch?v=DhEjmCA4MXI" target="_blank" 
+                       style="display: flex; align-items: center; justify-content: center; gap: 10px; color: #FFE082; text-decoration: none; font-weight: 500; transition: var(--transition);">
+                        <i class="fab fa-youtube"></i>
+                        استمع إلى همسات الروح
+                    </a>
+                </div>
+                
+                <div style="background: rgba(255, 255, 255, 0.15); padding: 2rem; border-radius: 15px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2);">
+                    <div style="font-size: 3rem; margin-bottom: 1rem; text-align: center; color: #FFE082;">🤲</div>
+                    <h3 style="color: #FFE082; margin-bottom: 1rem; text-align: center;">حلقات الذكر</h3>
+                    <p style="text-align: center; margin-bottom: 1rem;">دائرة من النور حيث تذوب الأنا في بحر الجماعة</p>
+                    <a href="https://www.youtube.com/watch?v=6Rq5V4jK9cc" target="_blank" 
+                       style="display: flex; align-items: center; justify-content: center; gap: 10px; color: #FFE082; text-decoration: none; font-weight: 500; transition: var(--transition);">
+                        <i class="fab fa-youtube"></i>
+                        عِش تجربة الروح الجماعية
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">
+                    <i class="fas fa-landmark"></i>
+                    أبي الجعد
+                </div>
+                <p>جوهرة الهضبة الوسطى منذ القرن 16</p>
+                <p>© 2024 - خمسة قرون من الإشعاع في هضبة الفوسفاط</p>
+                
+                <div class="quote-box">
+                    "في حضن الهضبة الوسطى، حيث تمتد الحقول وتعلو المآذن، تقبع أبي الجعد - حكاية خمسة قرون من الروح والأرض"
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="color: var(--accent); margin-bottom: 1.5rem; font-size: 1.3rem;">
+                    <i class="fas fa-map-marker-alt" style="margin-left: 10px;"></i>
+                    موقعنا الجغرافي
+                </h3>
+                <p style="margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 10px;">
+                    <i class="fas fa-mountain" style="color: var(--phosphorus); margin-top: 5px;"></i>
+                    <span>الهضبة الوسطى - هضبة الفوسفاط (الشاوية–تادلة)<br>المملكة المغربية</span>
+                </p>
+                <p style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-history" style="color: var(--phosphorus);"></i>
+                    <span>التأسيس: القرن السادس عشر (5 قرون)</span>
+                </p>
+                
+                <div style="margin-top: 2rem;">
+                    <h4 style="color: var(--accent); margin-bottom: 1rem;">تواصل مع جوهرة الهضبة</h4>
+                    <div style="display: flex; gap: 1rem;">
+                        <a href="#" style="color: white; font-size: 1.5rem; transition: var(--transition);">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" style="color: white; font-size: 1.5rem; transition: var(--transition);">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.youtube.com/results?search_query=أبي+الجعد" target="_blank" style="color: white; font-size: 1.5rem; transition: var(--transition);">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="color: var(--accent); margin-bottom: 1.5rem; font-size: 1.3rem;">
+                    <i class="fas fa-compass" style="margin-left: 10px;"></i>
+                    اكتشف الهضبة
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <a href="#geography" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 10px; transition: var(--transition); padding: 8px 0;">
+                        <i class="fas fa-chevron-left" style="color: var(--accent); font-size: 0.8rem;"></i>
+                        الموقع الجغرافي الدقيق
+                    </a>
+                    <a href="#history" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 10px; transition: var(--transition); padding: 8px 0;">
+                        <i class="fas fa-chevron-left" style="color: var(--accent); font-size: 0.8rem;"></i>
+                        خمسة قرون من التاريخ
+                    </a>
+                    <a href="#bastilla" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 10px; transition: var(--transition); padding: 8px 0;">
+                        <i class="fas fa-chevron-left" style="color: var(--accent); font-size: 0.8rem;"></i>
+                        تراث الهضبة الغذائي
+                    </a>
+                    <a href="#map-section" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 10px; transition: var(--transition); padding: 8px 0;">
+                        <i class="fas fa-chevron-left" style="color: var(--accent); font-size: 0.8rem;"></i>
+                        خريطة الهضبة الوسطى
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        const map = L.map('map').setView([32.7767, -6.3944], 13);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        const landmarks = [
+            {
+                name: "الزاوية الشرقاوية (القرن 16)",
+                coords: [32.7767, -6.3944],
+                description: "مركز الإشعاع الروحي منذ خمسة قرون - قلب الهضبة الوسطى",
+                icon: "🕌",
+                color: "var(--phosphorus)"
+            },
+            {
+                name: "ساحة السوق الأسبوعي",
+                coords: [32.7750, -6.3950],
+                description: "قلب النشاط الاقتصادي في هضبة الفوسفاط",
+                icon: "🛒",
+                color: "var(--accent)"
+            },
+            {
+                name: "الأحياء العتيقة (5 قرون)",
+                coords: [32.7775, -6.3935],
+                description: "ذاكرة عمرانية تعود للقرن السادس عشر في الهضبة المنبسطة",
+                icon: "🏘️",
+                color: "#8D6E63"
+            },
+            {
+                name: "مسبح مستقبلكم",
+                coords: [32.7780, -6.3920],
+                description: "ملاذ مائي حديث في قلب الهضبة الوسطى",
+                icon: "🏊‍♂️",
+                color: "#0288D1"
+            },
+            {
+                name: "غابة سيدي الغزواني",
+                coords: [32.7820, -6.3900],
+                description: "رئة خضراء في هضبة الشاوية-تادلة",
+                icon: "🌳",
+                color: "#2E7D32"
+            },
+            {
+                name: "حقول الهضبة الفلاحية",
+                coords: [32.7800, -6.4000],
+                description: "الأنشطة الفلاحية في هضبة الفوسفاط الخصبة",
+                icon: "🌾",
+                color: "#8BC34A"
+            },
+            {
+                name: "المطاعم الشعبية",
+                coords: [32.7758, -6.3955],
+                description: "مكان تذوق البسطيلة التقليدية بتراث خمسة قرون",
+                icon: "🥘",
+                color: "#FF9800"
+            }
+        ];
+        
+        landmarks.forEach(landmark => {
+            L.marker(landmark.coords)
+                .addTo(map)
+                .bindPopup(`
+                    <div style="text-align: right; padding: 10px; min-width: 250px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span style="font-size: 1.8rem;">${landmark.icon}</span>
+                            <div>
+                                <h3 style="margin: 0; color: var(--dark); font-size: 1.1rem;">
+                                    ${landmark.name}
+                                </h3>
+                                <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem;">
+                                    ${landmark.description}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `);
+        });
+        
+        L.polygon([
+            [32.7900, -6.4100],
+            [32.7900, -6.3700],
+            [32.7600, -6.3700],
+            [32.7600, -6.4100]
+        ], {
+            color: 'var(--phosphorus)',
+            weight: 2,
+            opacity: 0.3,
+            fillColor: '#C8E6C9',
+            fillOpacity: 0.2,
+            dashArray: '10, 10'
+        }).addTo(map).bindPopup(`
+            <div style="text-align: right; padding: 10px;">
+                <h3 style="margin: 0 0 10px 0; color: var(--phosphorus);">هضبة الفوسفاط (الشاوية–تادلة)</h3>
+                <p style="margin: 0; color: #666;">
+                    الموقع الجغرافي لأبي الجعد<br>
+                    مجال شبه منبسط - الأنشطة الفلاحية<br>
+                    قرب حوض الفوسفاط
+                </p>
+            </div>
+        `);
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if(window.scrollY > 100) {
+                nav.style.background = 'rgba(27, 94, 32, 0.98)';
+                nav.style.padding = '0.8rem 0';
+                nav.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+            } else {
+                nav.style.background = 'rgba(27, 94, 32, 0.95)';
+                nav.style.padding = '1.2rem 0';
+                nav.style.boxShadow = 'none';
+            }
+        });
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+        
+        console.log("%c🌾 مرحباً بك في أبي الجعد - جوهرة الهضبة الوسطى 🕌", "color: #388E3C; font-size: 18px; font-weight: bold;");
+        console.log("%c📍 تقع في هضبة الفوسفاط (الشاوية–تادلة) - عمرها خمسة قرون", "color: #4CAF50; font-size: 14px;");
+        console.log("%c📜 تأسست في القرن السادس عشر - 500 سنة من التاريخ", "color: #8D6E63; font-size: 14px;");
+    </script>
+</body>
+</html>
